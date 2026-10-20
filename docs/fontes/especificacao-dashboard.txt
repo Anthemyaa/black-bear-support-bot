@@ -1,0 +1,1125 @@
+# Black Bear Bot IA para Tickets
+
+## Documento de arquitetura funcional, dashboard e evolução do sistema
+
+### 1. Contexto do projeto
+
+O projeto consiste em um bot para o Discord do Black Bear voltado especificamente ao atendimento através de tickets.
+
+O objetivo não é criar um chatbot genérico para conversar com jogadores em qualquer canal do Discord.
+
+O bot deve atuar como uma camada de suporte dentro dos tickets, utilizando inteligência artificial para interpretar as perguntas dos jogadores, consultar uma base de conhecimento aprovada pelo Black Bear e responder automaticamente sempre que houver informação suficiente e confiável.
+
+Quando o sistema não possuir informação adequada, quando houver baixa confiança ou quando o assunto exigir decisão humana, o ticket deverá ser encaminhado para a staff.
+
+O princípio central do projeto deve ser:
+
+**Automatizar dúvidas repetitivas sem retirar da staff o controle sobre situações importantes.**
+
+---
+
+# 2. Fluxo principal do atendimento
+
+O fluxo conceitual esperado é:
+
+**Jogador abre ticket**
+
+↓
+
+**Sistema identifica o assunto e contexto**
+
+↓
+
+**Consulta a base de conhecimento**
+
+↓
+
+**Avalia se existe informação suficiente para responder**
+
+↓
+
+### Caso exista informação confiável
+
+A IA gera uma resposta baseada exclusivamente nas informações autorizadas.
+
+↓
+
+Resposta enviada ao jogador.
+
+↓
+
+Sistema registra a interação e as fontes utilizadas.
+
+### Caso não exista informação suficiente
+
+A IA não deve tentar completar a informação por conhecimento próprio ou inventar uma resposta provável.
+
+↓
+
+Ticket é encaminhado para atendimento humano.
+
+↓
+
+Staff responde.
+
+↓
+
+A resposta humana pode posteriormente alimentar o processo de melhoria da base de conhecimento.
+
+---
+
+# 3. Princípio de segurança da IA
+
+Uma das principais regras arquiteturais do sistema deve ser:
+
+> Se a informação não estiver suficientemente sustentada pela base de conhecimento aprovada, a IA deve escalar para um humano em vez de improvisar.
+
+O modelo pode interpretar linguagem, resumir, organizar informações e redigir respostas naturais.
+
+Entretanto, a fonte de verdade operacional do atendimento deve continuar sendo o conteúdo aprovado pelo Black Bear.
+
+Isso reduz situações como:
+
+1. IA inventando regras do servidor.
+
+2. Respostas baseadas em informações antigas.
+
+3. Promessas que a staff não autorizou.
+
+4. Informações incorretas sobre sistemas, punições, eventos ou funcionamento dos servidores.
+
+5. Jogadores utilizando uma resposta errada do bot como argumento contra a administração posteriormente.
+
+---
+
+# 4. Papel do dashboard
+
+O dashboard não deve existir apenas como painel visual.
+
+Ele deve funcionar como o centro administrativo do sistema.
+
+A partir dele, a equipe deve conseguir:
+
+1. Acompanhar tickets.
+
+2. Ver o que a IA respondeu.
+
+3. Entender por que a IA respondeu.
+
+4. Identificar a informação utilizada.
+
+5. Intervir quando necessário.
+
+6. Administrar a base de conhecimento.
+
+7. Corrigir respostas.
+
+8. Encontrar lacunas na documentação.
+
+9. Testar mudanças antes de colocá las em produção.
+
+10. Acompanhar a qualidade do atendimento.
+
+11. Auditar comportamentos da IA.
+
+12. Gerenciar permissões da equipe.
+
+---
+
+# 5. Estrutura recomendada para o dashboard
+
+Estrutura principal sugerida:
+
+**Visão Geral**
+
+**Tickets**
+
+**Base de Conhecimento**
+
+**Revisão**
+
+**IA e Regras**
+
+**Testar IA**
+
+**Analytics**
+
+**Logs**
+
+**Equipe**
+
+**Configurações**
+
+Essa estrutura pode ser adaptada ao que já existe atualmente.
+
+O objetivo não é reconstruir telas que já estejam funcionando, mas verificar se as responsabilidades descritas neste documento estão contempladas de maneira clara.
+
+---
+
+# 6. Visão Geral
+
+A página inicial deve mostrar principalmente informações que indiquem o estado atual do sistema.
+
+Não é necessário preencher o dashboard com gráficos sem finalidade operacional.
+
+## Indicadores recomendados
+
+1. Tickets atualmente abertos.
+
+2. Tickets aguardando staff.
+
+3. Tickets respondidos automaticamente pela IA.
+
+4. Tickets resolvidos sem intervenção humana.
+
+5. Tickets escalados para humanos.
+
+6. Tempo médio até a primeira resposta.
+
+7. Tempo médio de resolução.
+
+8. Taxa de resolução automática.
+
+9. Taxa de escalonamento.
+
+10. Principais categorias de tickets.
+
+11. Perguntas sem resposta encontradas recentemente.
+
+## Área de atenção
+
+Pode existir um bloco chamado:
+
+**Precisa de atenção**
+
+Exemplos:
+
+1. Perguntas frequentes que a IA ainda não consegue responder.
+
+2. Aumento incomum de escalonamentos.
+
+3. Artigos da base potencialmente desatualizados.
+
+4. Respostas da IA marcadas como problemáticas.
+
+5. Muitos tickets relacionados ao mesmo assunto.
+
+6. Erros de integração.
+
+7. Falhas de acesso à base.
+
+Isso transforma a página inicial em uma ferramenta de gestão, não apenas em um painel estatístico.
+
+---
+
+# 7. Tickets
+
+A área de Tickets deve ser uma das partes centrais do sistema.
+
+Cada ticket deve possuir uma visão completa da interação.
+
+## Informações importantes
+
+1. Jogador responsável pelo ticket.
+
+2. ID do Discord.
+
+3. Data e horário de abertura.
+
+4. Categoria.
+
+5. Status.
+
+6. Histórico completo da conversa.
+
+7. Mensagens enviadas pela IA.
+
+8. Mensagens enviadas pela staff.
+
+9. Momento em que a IA respondeu.
+
+10. Momento em que houve intervenção humana.
+
+11. Fontes consultadas pela IA.
+
+12. Motivo de eventual escalonamento.
+
+13. Indicação de confiança ou qualidade da recuperação da informação, quando disponível.
+
+## Ações recomendadas
+
+A staff deve conseguir:
+
+1. Assumir o ticket.
+
+2. Encaminhar para outro membro ou setor, caso esse sistema exista.
+
+3. Pausar a IA naquele ticket.
+
+4. Permitir novamente a atuação da IA.
+
+5. Responder manualmente.
+
+6. Encerrar o ticket.
+
+7. Reabrir quando necessário.
+
+8. Marcar uma resposta da IA como incorreta.
+
+9. Sinalizar informação desatualizada.
+
+10. Enviar uma resposta humana para análise como possível novo conhecimento.
+
+---
+
+# 8. Base de Conhecimento
+
+A base de conhecimento deve ser tratada como um componente central do sistema.
+
+Não deve funcionar apenas como uma pasta contendo arquivos enviados para a IA.
+
+O dashboard deve facilitar a manutenção do conhecimento utilizado pelo bot.
+
+## Funções recomendadas
+
+1. Criar conteúdo.
+
+2. Editar conteúdo.
+
+3. Excluir ou arquivar conteúdo.
+
+4. Pesquisar.
+
+5. Filtrar.
+
+6. Organizar por categoria.
+
+7. Utilizar tags quando forem úteis.
+
+8. Visualizar histórico de alterações.
+
+9. Ver quem realizou cada alteração.
+
+10. Mostrar data da última atualização.
+
+11. Trabalhar com rascunho antes da publicação.
+
+12. Publicar somente informações aprovadas.
+
+13. Desativar temporariamente uma informação sem necessariamente apagá la.
+
+## Status possíveis
+
+**Rascunho**
+
+**Publicado**
+
+**Arquivado**
+
+Também pode existir:
+
+**Em revisão**
+
+caso o fluxo interno do Black Bear justifique.
+
+## Informações úteis por artigo
+
+1. Título.
+
+2. Categoria.
+
+3. Conteúdo.
+
+4. Status.
+
+5. Última atualização.
+
+6. Autor da última alteração.
+
+7. Quantidade de vezes que foi recuperado pela IA.
+
+8. Tickets recentes em que foi utilizado.
+
+9. Sinalizações de possível desatualização.
+
+---
+
+# 9. Fila de Conhecimento
+
+Esta é uma das funcionalidades mais importantes recomendadas para o projeto.
+
+O sistema não deve depender apenas de atualizações manuais da base.
+
+Os próprios tickets podem revelar continuamente quais informações estão faltando.
+
+## Funcionamento sugerido
+
+Quando ocorrer alguma destas situações:
+
+1. A IA não encontrar resposta.
+
+2. A IA escalar por baixa confiança.
+
+3. Um membro da staff corrigir uma resposta da IA.
+
+4. Um membro da staff responder uma pergunta que aparece frequentemente.
+
+5. Uma resposta receber avaliação negativa.
+
+6. Uma dúvida começar a aparecer repetidamente.
+
+O sistema pode criar automaticamente um item em uma:
+
+**Fila de Conhecimento**
+
+Essa fila funcionaria como uma caixa de entrada de possíveis melhorias da base.
+
+## Exemplo
+
+Jogador pergunta uma informação nova.
+
+A IA não possui resposta.
+
+O ticket chega para a staff.
+
+Um GM fornece a resposta correta.
+
+O sistema identifica que aquela pergunta não estava coberta pela base.
+
+No dashboard aparece:
+
+**Possível novo conhecimento detectado**
+
+Pergunta original:
+
+Resposta dada pela staff:
+
+Categoria sugerida:
+
+Tickets semelhantes:
+
+Ações:
+
+**Criar artigo**
+
+**Adicionar a artigo existente**
+
+**Ignorar**
+
+**Arquivar sugestão**
+
+A publicação nunca precisa ser automática.
+
+O conteúdo deve passar por revisão antes de virar fonte oficial da IA.
+
+---
+
+# 10. Ciclo de melhoria contínua
+
+O fluxo ideal do sistema pode ser representado como:
+
+**Jogador pergunta**
+
+↓
+
+**IA consulta a base**
+
+↓
+
+**IA não encontra resposta**
+
+↓
+
+**Staff responde**
+
+↓
+
+**Sistema identifica uma lacuna de conhecimento**
+
+↓
+
+**Sugestão entra na fila**
+
+↓
+
+**Staff revisa**
+
+↓
+
+**Base atualizada**
+
+↓
+
+**Próximo jogador recebe resposta automática**
+
+Esse ciclo é particularmente importante porque permite que o sistema fique mais completo conforme é utilizado.
+
+---
+
+# 11. IA e Regras
+
+Deve existir uma área para controlar o comportamento da inteligência artificial sem precisar alterar código sempre que uma política operacional mudar.
+
+## Configurações possíveis
+
+1. Instruções gerais da IA.
+
+2. Tom de comunicação.
+
+3. Limites do que a IA pode responder.
+
+4. Assuntos que exigem escalonamento.
+
+5. Categorias em que a IA pode atuar.
+
+6. Categorias em que a IA não pode atuar.
+
+7. Critério mínimo para responder automaticamente.
+
+8. Mensagem usada quando a IA não souber responder.
+
+9. Regras especiais por categoria.
+
+10. Comportamento em casos de informações conflitantes.
+
+11. Regras relacionadas a linguagem ofensiva ou comportamento inadequado, caso sejam necessárias.
+
+12. Quantidade de tentativas antes de encaminhar para staff.
+
+## Exemplos de regras
+
+Se o ticket envolver uma punição que exige análise individual, encaminhar para staff.
+
+Se a base não contiver informação suficiente, não responder por inferência.
+
+Se duas fontes da base apresentarem informações contraditórias, não escolher uma arbitrariamente.
+
+Se houver dúvida relevante, encaminhar para humano.
+
+---
+
+# 12. Testar IA
+
+Deve existir um ambiente de teste dentro do dashboard.
+
+Essa área é recomendada para evitar que mudanças sejam testadas diretamente com jogadores reais.
+
+## Fluxo de teste
+
+O administrador digita uma pergunta.
+
+Exemplo:
+
+**Como funciona determinado sistema do servidor?**
+
+O sistema retorna:
+
+1. Resposta que seria enviada ao jogador.
+
+2. Informações encontradas na base.
+
+3. Fontes utilizadas.
+
+4. Categoria identificada.
+
+5. Decisão tomada.
+
+6. Responder automaticamente ou escalar.
+
+7. Motivo da decisão.
+
+Isso permite avaliar alterações antes de publicá las.
+
+---
+
+# 13. Modo de pré publicação
+
+Caso tecnicamente viável, alterações importantes na base ou nas regras podem possuir um estágio anterior à publicação.
+
+Exemplo:
+
+Um artigo é atualizado.
+
+Antes de ativar a nova versão, o administrador testa perguntas relacionadas.
+
+Apenas após validar as respostas, publica a alteração.
+
+Isso reduz erros introduzidos durante a manutenção da base.
+
+---
+
+# 14. Revisão da IA
+
+Deve existir uma área específica para encontrar situações que merecem avaliação humana.
+
+## Exemplos de itens que devem aparecer
+
+1. Respostas marcadas como incorretas.
+
+2. Tickets em que a staff corrigiu a IA.
+
+3. Respostas geradas com baixa confiança.
+
+4. Tickets escalados por falta de informação.
+
+5. Perguntas que não encontraram nenhuma fonte.
+
+6. Perguntas muito recorrentes ainda não resolvidas automaticamente.
+
+7. Respostas avaliadas negativamente.
+
+8. Artigos frequentemente relacionados a problemas.
+
+9. Possíveis inconsistências na base.
+
+Essa tela deve ajudar a equipe a descobrir exatamente onde o sistema está falhando.
+
+---
+
+# 15. Feedback sobre respostas
+
+Quando adequado ao fluxo do Discord, pode existir algum mecanismo simples de feedback.
+
+Não precisa necessariamente ser uma avaliação complexa.
+
+Exemplos:
+
+**Resolveu**
+
+**Ainda preciso de ajuda**
+
+Ou uma reação positiva e negativa.
+
+Esse feedback pode ajudar a detectar respostas tecnicamente corretas, mas pouco úteis para os jogadores.
+
+Uma resposta negativa não deve ser automaticamente interpretada como erro da IA, mas deve entrar como sinal para análise.
+
+---
+
+# 16. Analytics
+
+O objetivo dos Analytics não deve ser apenas medir a IA.
+
+Os dados podem mostrar problemas de operação e comunicação do próprio Black Bear.
+
+## Métricas recomendadas
+
+1. Quantidade de tickets por período.
+
+2. Distribuição por categoria.
+
+3. Assuntos mais frequentes.
+
+4. Horários com maior volume.
+
+5. Taxa de resolução automática.
+
+6. Taxa de intervenção humana.
+
+7. Tempo de primeira resposta.
+
+8. Tempo de resolução.
+
+9. Perguntas mais recorrentes.
+
+10. Perguntas que mais geram escalonamento.
+
+11. Conteúdos mais consultados da base.
+
+12. Conteúdos pouco ou nunca utilizados.
+
+13. Evolução da automação ao longo do tempo.
+
+14. Taxa de correção das respostas da IA pela staff.
+
+## Insight operacional
+
+Se dezenas de jogadores abrirem tickets sobre exatamente a mesma coisa, isso também pode indicar um problema de comunicação fora do bot.
+
+Exemplo:
+
+Uma regra está pouco clara no Discord.
+
+Uma mecânica do servidor não está bem explicada.
+
+Uma alteração recente não foi comunicada adequadamente.
+
+Assim, o bot também pode funcionar como uma fonte de inteligência operacional sobre as dúvidas da comunidade.
+
+---
+
+# 17. Logs e auditoria
+
+Toda ação relevante deve possuir rastreabilidade.
+
+Isso é especialmente importante porque o bot estará representando oficialmente o Black Bear durante o atendimento.
+
+## Registrar
+
+1. Mensagem recebida.
+
+2. Resposta enviada.
+
+3. Fonte utilizada.
+
+4. Momento da resposta.
+
+5. Escalonamentos.
+
+6. Intervenções humanas.
+
+7. Alterações na base de conhecimento.
+
+8. Alterações nas regras da IA.
+
+9. Usuário responsável pelas alterações.
+
+10. Mudanças de permissões.
+
+11. Erros técnicos.
+
+12. Falhas de integração.
+
+13. Versão ou configuração ativa quando a resposta foi gerada, quando tecnicamente possível.
+
+## Objetivo
+
+Quando surgir uma situação como:
+
+**O bot me respondeu isso**
+
+a equipe precisa conseguir reconstruir o ocorrido.
+
+---
+
+# 18. Histórico de versões da base
+
+Idealmente, editar um artigo não deve apagar completamente sua versão anterior.
+
+O sistema deve guardar:
+
+1. Versão anterior.
+
+2. Versão atual.
+
+3. Data da alteração.
+
+4. Responsável pela alteração.
+
+5. Conteúdo modificado.
+
+Isso facilita auditoria e correção de erros.
+
+Também pode permitir restaurar uma versão anterior.
+
+---
+
+# 19. Equipe e permissões
+
+Nem todo membro da staff precisa possuir acesso administrativo completo.
+
+Uma estrutura inicial pode utilizar três níveis.
+
+## Administrador
+
+Pode:
+
+1. Alterar configurações gerais.
+
+2. Alterar regras da IA.
+
+3. Gerenciar membros e permissões.
+
+4. Alterar integrações.
+
+5. Gerenciar a base.
+
+6. Ver logs completos.
+
+## Gestor
+
+Pode:
+
+1. Gerenciar tickets.
+
+2. Editar base.
+
+3. Aprovar sugestões de conhecimento.
+
+4. Revisar respostas da IA.
+
+5. Consultar analytics.
+
+## Suporte
+
+Pode:
+
+1. Atender tickets.
+
+2. Assumir conversas.
+
+3. Corrigir respostas.
+
+4. Sugerir novo conhecimento.
+
+5. Consultar informações necessárias ao atendimento.
+
+As permissões reais podem ser adaptadas à estrutura interna do Black Bear.
+
+---
+
+# 20. Categorias e roteamento
+
+Caso existam diferentes tipos de ticket, o sistema deve utilizar categorias para auxiliar no fluxo.
+
+Exemplos conceituais:
+
+1. Dúvidas gerais.
+
+2. Problemas técnicos.
+
+3. Sistemas do servidor.
+
+4. VIP ou pagamentos.
+
+5. Denúncias.
+
+6. Punições.
+
+7. Recursos.
+
+8. Outros assuntos.
+
+As categorias reais devem ser baseadas na estrutura existente do Discord.
+
+Cada categoria pode ter regras próprias.
+
+Por exemplo:
+
+**Dúvida simples**
+
+IA pode responder automaticamente.
+
+**Situação administrativa individual**
+
+IA apenas coleta contexto e encaminha.
+
+**Denúncia**
+
+IA não toma decisões sobre culpabilidade.
+
+---
+
+# 21. Escalonamento inteligente
+
+Escalar não deve significar apenas:
+
+**IA não sabe responder.**
+
+Também pode acontecer quando:
+
+1. O assunto exige autorização.
+
+2. Existe conflito de informações.
+
+3. A solicitação depende de dados que a IA não possui.
+
+4. Existe risco de decisão incorreta.
+
+5. O jogador pede explicitamente atendimento humano.
+
+6. A conversa começa a fugir do escopo.
+
+7. A IA detecta que já tentou ajudar, mas não resolveu.
+
+O motivo do escalonamento deve ficar registrado.
+
+---
+
+# 22. Transferência de contexto para a staff
+
+Quando o bot encaminhar um ticket, o membro da staff não deveria precisar reler dezenas de mensagens para descobrir o problema.
+
+Quando possível, a interface pode mostrar um pequeno resumo como:
+
+**Motivo do ticket**
+
+**O que o jogador está tentando resolver**
+
+**O que a IA já informou**
+
+**Informações relevantes encontradas**
+
+**Motivo do escalonamento**
+
+Isso reduz tempo de atendimento.
+
+O histórico completo deve continuar disponível.
+
+---
+
+# 23. Pesquisa global
+
+Caso o dashboard ainda não possua, é recomendável considerar uma busca global.
+
+Ela pode encontrar:
+
+1. Tickets.
+
+2. Jogadores.
+
+3. IDs do Discord.
+
+4. Artigos.
+
+5. Categorias.
+
+6. Termos específicos.
+
+7. Respostas antigas.
+
+Isso será particularmente útil conforme o volume de tickets crescer.
+
+---
+
+# 24. Estado e saúde do sistema
+
+Também pode existir uma área simples mostrando se os principais componentes estão funcionando.
+
+Exemplos:
+
+**Discord conectado**
+
+**IA disponível**
+
+**Base disponível**
+
+**Serviço de busca funcionando**
+
+**Último erro registrado**
+
+Não precisa se tornar um sistema complexo de observabilidade.
+
+A função é apenas ajudar a equipe a diferenciar:
+
+**A IA não sabe responder**
+
+de
+
+**O sistema está com problema técnico**
+
+---
+
+# 25. Funcionalidades que não devem ser prioridade agora
+
+Evitar transformar o primeiro dashboard em um software excessivamente complexo.
+
+Não são prioridades iniciais:
+
+1. Gráficos decorativos.
+
+2. Personalização visual extensa.
+
+3. Dezenas de parâmetros técnicos do modelo expostos para a staff.
+
+4. Vários prompts configuráveis sem necessidade operacional.
+
+5. Construtor avançado de automações.
+
+6. Gamificação do suporte.
+
+7. Sistema complexo de pontuação da equipe.
+
+8. Estatísticas que não levam a nenhuma ação.
+
+9. Recursos de IA desconectados da finalidade de tickets.
+
+10. Chatbot genérico para todo o Discord.
+
+A prioridade deve permanecer no atendimento.
+
+---
+
+# 26. Funcionalidades centrais
+
+Se houver necessidade de priorização do desenvolvimento ou da reorganização, o núcleo mais importante é:
+
+**Tickets**
+
+**Base de Conhecimento**
+
+**Fila de Conhecimento**
+
+**Revisão da IA**
+
+**Testar IA**
+
+**IA e Regras**
+
+**Logs e Auditoria**
+
+Esses componentes formam o ciclo central do produto.
+
+---
+
+# 27. Modelo conceitual resumido
+
+O sistema deve operar aproximadamente assim:
+
+### Entrada
+
+Ticket do Discord.
+
+### Interpretação
+
+A IA entende o que o jogador deseja.
+
+### Recuperação
+
+O sistema procura informações relevantes na base.
+
+### Decisão
+
+Existe informação confiável?
+
+### Sim
+
+IA responde.
+
+### Não
+
+Staff assume.
+
+### Aprendizado operacional
+
+A resposta humana pode virar uma sugestão de conhecimento.
+
+### Validação
+
+A staff revisa.
+
+### Publicação
+
+A informação aprovada entra na base.
+
+### Resultado
+
+Dúvidas semelhantes passam a ser resolvidas automaticamente no futuro.
+
+---
+
+# 28. Critério para revisar a implementação atual
+
+Antes de desenvolver novas telas, analisar o que já existe atualmente.
+
+Para cada funcionalidade descrita neste documento, classificar como:
+
+**Já existe e está adequada**
+
+**Já existe, mas precisa ser reorganizada**
+
+**Existe parcialmente**
+
+**Ainda não existe**
+
+**Não é necessária neste momento**
+
+Evitar duplicar funcionalidades.
+
+O objetivo deve ser melhorar a arquitetura existente.
+
+---
+
+# 29. Prioridades sugeridas
+
+## Prioridade crítica
+
+1. Controle seguro das respostas da IA.
+
+2. Base de conhecimento estruturada.
+
+3. Escalonamento para humanos.
+
+4. Histórico completo dos tickets.
+
+5. Identificação das fontes utilizadas.
+
+6. Logs.
+
+7. Controle de permissões.
+
+## Prioridade alta
+
+1. Fila de conhecimento.
+
+2. Revisão da IA.
+
+3. Ambiente de teste.
+
+4. Histórico de versões.
+
+5. Analytics de atendimento.
+
+6. Resumo de contexto para a staff.
+
+## Prioridade posterior
+
+1. Analytics mais avançados.
+
+2. Detecção automática de tendências.
+
+3. Sugestões inteligentes de atualização da base.
+
+4. Recursos administrativos adicionais.
+
+---
+
+# 30. Diretriz final para desenvolvimento
+
+O dashboard não deve ser projetado partindo da pergunta:
+
+**Que recursos podemos adicionar?**
+
+A pergunta deve ser:
+
+**O que a equipe precisa para controlar, corrigir, melhorar e auditar o atendimento da IA com o menor esforço possível?**
+
+O sistema ideal não é aquele com mais telas.
+
+É aquele em que:
+
+1. O jogador recebe respostas rápidas para dúvidas simples.
+
+2. A IA não inventa quando não possui informação.
+
+3. A staff entra apenas quando realmente precisa.
+
+4. A staff consegue entender tudo o que aconteceu.
+
+5. Uma dúvida resolvida manualmente pode ajudar a evitar o mesmo trabalho no futuro.
+
+6. A base permanece organizada e confiável.
+
+7. Erros podem ser encontrados e corrigidos rapidamente.
+
+8. O sistema melhora continuamente através do uso real.
+
+---
+
+# 31. Objetivo para o Work
+
+Utilizar este documento como referência para revisar a arquitetura atual do bot e do dashboard.
+
+Primeiro identificar quais componentes já foram implementados.
+
+Depois reorganizar os componentes existentes quando necessário.
+
+Somente então implementar funcionalidades ausentes que tragam benefício operacional real.
+
+Evitar reescrever partes funcionando corretamente sem necessidade.
+
+Priorizar integração entre:
+
+**Tickets → IA → Base de Conhecimento → Escalonamento → Staff → Revisão → Atualização da Base**
+
+Esse deve ser o ciclo central de todo o sistema.
